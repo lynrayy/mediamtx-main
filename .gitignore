@@ -1,10 +1,8 @@
-/tmp
-/binaries
-/coverage*.txt
-/api/*.html
+# Generated at build time (build.ps1 regenerates them if missing)
 /internal/core/VERSION
 /internal/servers/hls/hls.min.js
-/internal/staticsources/rpicamera/mtxrpicam_*/
+
+# Auto-generated TLS certificate of a locally running server
 /auto.crt
 /auto.key
 /internal/core/auto.crt

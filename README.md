@@ -1,47 +1,70 @@
-<h1 align="center">
-  <a href="https://mediamtx.org">
-    <img src="logo.png" alt="MediaMTX">
-  </a>
+# questStreamReciever
 
-  <br>
-  <br>
+Один Windows-exe на базе [MediaMTX](https://mediamtx.net/): поднимает сервер
+трансляции экрана из браузера. С одного устройства (телефон/шлем/ПК) в браузере
+запускается захват экрана, с другого — просмотр. Остальные протоколы MediaMTX
+отключены, работает только WebRTC поверх HTTPS.
 
-[![Website](https://img.shields.io/badge/website-mediamtx.org-1c94b5)](https://mediamtx.org)
-[![Test](https://github.com/bluenviron/mediamtx/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/bluenviron/mediamtx/actions/workflows/test.yml?query=branch%3Amain)
-[![Lint](https://github.com/bluenviron/mediamtx/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/bluenviron/mediamtx/actions/workflows/lint.yml?query=branch%3Amain)
-[![CodeCov](https://codecov.io/gh/bluenviron/mediamtx/branch/main/graph/badge.svg)](https://app.codecov.io/gh/bluenviron/mediamtx/tree/main)
-[![Release](https://img.shields.io/github/v/release/bluenviron/mediamtx)](https://github.com/bluenviron/mediamtx/releases)
-[![Docker Hub](https://img.shields.io/badge/docker-bluenviron/mediamtx-blue)](https://hub.docker.com/r/bluenviron/mediamtx)
+## Готовый комплект
 
-</h1>
+Папка `dist\` — это и есть программа, её достаточно скопировать куда угодно:
 
-<br>
+```text
+dist\
+├── questStreamReciever.exe
+├── settings.ini
+└── lang\
+    ├── en.json
+    └── ru.json
+```
 
-_MediaMTX_ is a ready-to-use and zero-dependency live media server and media proxy that allows to publish, read, proxy, record and playback real-time video and audio streams. It has been conceived as a "media router" that routes media streams from one end to the other, with a focus on efficiency and portability.
+## Использование
 
-<div align="center">
+1. Запустите `questStreamReciever.exe` (при первом запуске разрешите доступ
+   в файерволе Windows для частной сети: TCP-порт из `settings.ini` + UDP 8189).
+2. Откройте главную страницу (`https://localhost:<порт>/`, браузер откроется сам).
+   На ней показаны локальный IP этого ПК и альтернативный адрес
+   `https://qsr.local:<порт>` (mDNS, работает в одной LAN/Wi-Fi).
+3. На устройстве-источнике откройте этот адрес → «Транслировать экран» →
+   выберите экран/окно. На компьютере — «Смотреть трансляцию».
 
-| [Install](https://mediamtx.org/docs/kickoff/install) | [Documentation](https://mediamtx.org/docs/kickoff/introduction) |
-| ---------------------------------------------------- | --------------------------------------------------------------- |
+При первом открытии браузер предупредит о самоподписанном сертификате
+(«Дополнительно» → «Перейти на сайт») — без HTTPS браузеры запрещают захват
+экрана с других устройств. Сертификат генерируется автоматически и хранится в
+`%LOCALAPPDATA%\questStreamReciever\auto.crt` / `auto.key`.
 
-</div>
+Консольное окно должно быть открыто всё время стрима (можно свернуть);
+закрытие окна останавливает сервер.
 
-<h3>Features</h3>
+## Настройки (`settings.ini` рядом с exe)
 
-- [Publish streams](https://mediamtx.org/docs/features/publish) to the server with Media-over-QUIC, SRT, WebRTC, RTSP, RTMP, HLS, MPEG-TS, RTP, using FFmpeg, GStreamer, OBS Studio, Python , Golang, Unity, Web browsers, Raspberry Pi Cameras and more.
-- [Read streams](https://mediamtx.org/docs/features/read) from the server with Media-over-QUIC, SRT, WebRTC, RTSP, RTMP, HLS, using FFmpeg, GStreamer, VLC, OBS Studio, Python , Golang, Unity, Web browsers and more.
-- Streams are automatically converted from a protocol to another
-- Serve several streams at once in separate paths
-- Reload the configuration without disconnecting existing clients (hot reloading)
-- [Serve always-available streams](https://mediamtx.org/docs/features/always-available) even when the publisher is offline
-- [Record streams](https://mediamtx.org/docs/features/record) to disk in fMP4 or MPEG-TS format
-- [Playback recorded streams](https://mediamtx.org/docs/features/playback) from disk
-- [Authenticate](https://mediamtx.org/docs/features/authentication) users with internal, HTTP or JWT authentication
-- [Forward streams](https://mediamtx.org/docs/features/forward) to other servers
-- [Proxy requests](https://mediamtx.org/docs/features/proxy) to other servers
-- [Control](https://mediamtx.org/docs/features/control-api) the server through the Control API
-- [Extract metrics](https://mediamtx.org/docs/features/metrics) from the server in a Prometheus-compatible format
-- [Monitor performance](https://mediamtx.org/docs/features/performance) to investigate CPU and RAM consumption
-- [Run hooks](https://mediamtx.org/docs/features/hooks) (external commands) when clients connect, disconnect, read or publish streams
-- Compatible with Linux, Windows and macOS, does not require any dependency or interpreter, it's a single executable
-- ...and many [others](https://mediamtx.org/docs/kickoff/introduction).
+- `port` — TCP-порт веб-интерфейса (по умолчанию 8889)
+- `icePort` — UDP-порт WebRTC (по умолчанию 8189)
+- `https` — держать включённым (`true`) для захвата экрана с другого устройства
+- `openBrowser` — открывать главную страницу при старте
+- `username` / `password` — необязательная защита по логину/паролю
+
+Если `settings.ini` нет, он создаётся автоматически при первом запуске.
+
+## Языки интерфейса (`lang\`)
+
+Переключатель языка — справа сверху на каждой странице (флаг + код, выбор
+запоминается браузером). Языки обнаруживаются сканированием папки `lang\`
+рядом с exe при каждом запросе: чтобы добавить перевод, достаточно положить
+туда `<код>.json` (поля `code`, `name`, `flag`, `strings`) и обновить страницу.
+По умолчанию — английский; недостающие ключи дополняются из встроенного пака.
+Язык консоли определяется языком ОС (fallback — английский).
+
+## Сборка из исходников
+
+Нужен Go ≥ 1.26 (`winget install -e --id GoLang.Go`). В корне проекта:
+
+```powershell
+.\build.ps1
+```
+
+Скрипт соберёт `dist\questStreamReciever.exe` и положит рядом `settings.ini`
+и `lang\en.json`/`ru.json` (существующие пользовательские файлы не затирает).
+Docker и Makefile не используются. Исходники MediaMTX лежат в `internal\`,
+обёртка для Windows — `main.go`, `consolelang.go`, `console_windows.go`,
+`mdns.go` в корне.

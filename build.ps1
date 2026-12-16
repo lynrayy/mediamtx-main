@@ -43,6 +43,9 @@ $env:CGO_ENABLED = "0"
 & $goExe build -trimpath -ldflags "-s -w" -o (Join-Path $root "dist\questStreamReciever.exe") .
 if ($LASTEXITCODE -ne 0) { throw "go build failed" }
 
+# go build оставляет рядом questStreamReciever.exe~ при перезаписи на Windows.
+Remove-Item (Join-Path $root "dist\questStreamReciever.exe~") -Force -ErrorAction SilentlyContinue
+
 # settings.ini в dist не затираем, если пользователь его уже правил.
 $distIni = Join-Path $root "dist\settings.ini"
 if (-not (Test-Path $distIni)) {
