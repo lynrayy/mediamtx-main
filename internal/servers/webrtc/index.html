@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n-title="landing.title">questStreamReciever — screen streaming</title>
+    <script defer src="/i18n.js"></script>
+    <style>
+      html, body { margin: 0; padding: 0; min-height: 100%; font-family: Arial, sans-serif; background: rgb(30,30,30); color: #fff; }
+      .wrap { max-width: 560px; margin: 0 auto; padding: 32px 20px 40px; box-sizing: border-box; text-align: center; }
+      h1 { font-size: 26px; margin: 8px 0 8px; }
+      p.sub { color: rgb(190,190,190); margin: 0 0 28px; line-height: 1.45; }
+      a.btn { display: block; padding: 20px 16px; margin: 0 0 16px; border-radius: 10px; text-decoration: none; font-size: 19px; font-weight: bold; color: #111; background: rgb(200,200,200); }
+      a.btn.primary { background: #c93a3a; color: #fff; }
+      a.btn small { display: block; margin-top: 6px; font-size: 13px; font-weight: normal; opacity: .8; }
+      .server-info { text-align: left; background: rgba(255,255,255,.08); border-radius: 10px; padding: 14px 18px; margin: 0 0 20px; line-height: 1.55; font-size: 16px; }
+      .server-info p { margin: 2px 0; }
+      .server-info .addr { font-family: Consolas, "Courier New", monospace; font-weight: bold; overflow-wrap: anywhere; }
+      .hint { margin-top: 22px; font-size: 13px; color: rgb(160,160,160); line-height: 1.5; text-align: left; }
+      .hint b { color: rgb(210,210,210); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>questStreamReciever</h1>
+      <p class="sub" data-i18n="landing.subtitle">Stream your screen from one device — watch it on another.</p>
+
+      <div class="server-info">
+        <p><b data-i18n="landing.serverIp">Server IP:</b> <span class="addr">__SERVER_IP__</span></p>
+        <p><b data-i18n="landing.serverUrlHint">To start the stream, go to:</b> <span class="addr">__SERVER_URL__</span></p>
+        <p><b data-i18n="landing.serverAltUrlHint">Or use:</b> <span class="addr">__SERVER_ALT_URL__</span></p>
+      </div>
+
+      <a class="btn primary" href="screen/publish?video-device=screen">
+        <span data-i18n="landing.publish">📡 Stream screen</span>
+        <small data-i18n="landing.publishHint">on the device whose screen you want to show</small>
+      </a>
+
+      <a class="btn" href="screen/">
+        <span data-i18n="landing.watch">▶ Watch stream</span>
+        <small data-i18n="landing.watchHint">on this computer</small>
+      </a>
+
+      <div class="hint">
+        <p data-i18n="landing.orderHint">Order: first press “Stream screen” on the source device and choose a screen/window, then open “Watch stream” on the computer.</p>
+      </div>
+    </div>
+
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        if (window.QuestI18n !== undefined) {
+          QuestI18n.init();
+        }
+      });
+    </script>
+  </body>
+</html>

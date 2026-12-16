@@ -1,0 +1,45 @@
+{
+  "code": "en",
+  "name": "English",
+  "flag": "🇬🇧",
+  "strings": {
+    "common": {
+      "chooseLanguage": "Language"
+    },
+    "landing": {
+      "title": "questStreamReciever — screen streaming",
+      "subtitle": "Stream your screen from one device — watch it on another.",
+      "serverIp": "Server IP:",
+      "serverUrlHint": "To start the stream, go to:",
+      "serverAltUrlHint": "Or use:",
+      "publish": "📡 Stream screen",
+      "publishHint": "on the device whose screen you want to show",
+      "watch": "▶ Watch stream",
+      "watchHint": "on this computer",
+      "orderHint": "Order: first press “Stream screen” on the source device and choose a screen/window, then open “Watch stream” on the computer."
+    },
+    "publish": {
+      "title": "questStreamReciever — publish screen",
+      "videoDevice": "video device",
+      "videoCodec": "video codec",
+      "videoBitrate": "video bitrate (kbps)",
+      "videoFramerate": "video framerate (ideal)",
+      "videoWidth": "video width (ideal)",
+      "videoHeight": "video height (ideal)",
+      "audioDevice": "audio device",
+      "audioCodec": "audio codec",
+      "audioBitrate": "audio bitrate (kbps)",
+      "audioVoice": "optimize for voice",
+      "publishButton": "Start streaming",
+      "loadingDevices": "loading devices",
+      "connecting": "connecting",
+      "noMedia": "Can't access cameras, microphones or screen. Make sure the page is opened over HTTPS (WebRTC encryption enabled).",
+      "none": "none",
+      "screen": "screen"
+    },
+    "reader": {
+      "title": "questStreamReciever — watch",
+      "waiting": "waiting for stream…"
+    }
+  }
+}
