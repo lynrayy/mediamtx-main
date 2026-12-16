@@ -201,6 +201,16 @@ func TestServerLang(t *testing.T) {
 	res, _ = get("/lang/zz.json")
 	require.Equal(t, http.StatusNotFound, res.StatusCode)
 
+	// embedded Twemoji flags: known code -> its flag, unknown -> globe
+	res, byts = get("/flags/en.svg")
+	require.Equal(t, http.StatusOK, res.StatusCode)
+	require.Contains(t, res.Header.Get("Content-Type"), "image/svg+xml")
+	require.Contains(t, string(byts), "<svg")
+
+	res, byts = get("/flags/de.svg")
+	require.Equal(t, http.StatusOK, res.StatusCode)
+	require.Contains(t, string(byts), "<svg")
+
 	// i18n script and landing page
 	res, byts = get("/i18n.js")
 	require.Equal(t, http.StatusOK, res.StatusCode)

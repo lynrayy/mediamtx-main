@@ -20,6 +20,7 @@ window.QuestI18n = (() => {
   let strings = {};
   let fallbackStrings = {};
   let readyPromise = null;
+  let hideSwitcher = false;
 
   const getPath = (obj, path) => {
     let cur = obj;
@@ -61,6 +62,19 @@ window.QuestI18n = (() => {
 
   const findLang = (code) => available.find((l) => l.code === code);
 
+  // Real flag image (embedded Twemoji SVG served by the server): emoji
+  // flags are rendered as letter pairs by Chrome on Windows.
+  const flagImg = (code) => {
+    const img = document.createElement("img");
+    img.src = `/flags/${code}.svg`;
+    img.alt = "";
+    img.width = 18;
+    img.height = 18;
+    img.style.cssText =
+      "vertical-align:-3px;margin-right:6px;border-radius:2px;";
+    return img;
+  };
+
   const renderSwitcher = () => {
     let root = document.getElementById("qsr-lang-switcher");
     if (root === null) {
@@ -75,8 +89,10 @@ window.QuestI18n = (() => {
 
     const toggle = document.createElement("button");
     toggle.type = "button";
-    const cur = findLang(current);
-    toggle.textContent = `${cur ? cur.flag : "🌐"} ${current.toUpperCase()} ▾`;
+    toggle.appendChild(flagImg(current));
+    toggle.appendChild(
+      document.createTextNode(`${current.toUpperCase()} ▾`),
+    );
     toggle.title = t("common.chooseLanguage");
     toggle.style.cssText =
       "appearance:none;background:rgba(20,20,20,.75);color:#fff;border:1px solid rgba(255,255,255,.45);" +
@@ -90,7 +106,10 @@ window.QuestI18n = (() => {
     for (const lang of available) {
       const item = document.createElement("button");
       item.type = "button";
-      item.textContent = `${lang.flag} ${lang.name} (${lang.code.toUpperCase()})`;
+      item.appendChild(flagImg(lang.code));
+      item.appendChild(
+        document.createTextNode(`${lang.name} (${lang.code.toUpperCase()})`),
+      );
       item.style.cssText =
         "display:block;width:100%;text-align:left;appearance:none;background:transparent;color:#fff;" +
         "border:none;padding:9px 12px;font-size:14px;cursor:pointer;" +
@@ -128,10 +147,15 @@ window.QuestI18n = (() => {
       localStorage.setItem(STORAGE_KEY, code);
     } catch {}
     applyToPage();
-    renderSwitcher();
+    if (!hideSwitcher) {
+      renderSwitcher();
+    }
   };
 
-  const init = () => {
+  const init = (opts) => {
+    if (opts !== undefined && opts.hideSwitcher === true) {
+      hideSwitcher = true;
+    }
     if (readyPromise !== null) return readyPromise;
 
     readyPromise = (async () => {
@@ -177,7 +201,9 @@ window.QuestI18n = (() => {
       }
 
       applyToPage();
-      renderSwitcher();
+      if (!hideSwitcher) {
+        renderSwitcher();
+      }
     })();
 
     return readyPromise;

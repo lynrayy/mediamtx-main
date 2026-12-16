@@ -11,6 +11,9 @@
         padding: 0;
         height: 100%;
         font-family: "Arial", sans-serif;
+        /* dark page background: a hidden preview (eye button) shows
+           as a black screen instead of white */
+        background: rgb(30, 30, 30);
       }
       #video {
         position: absolute;
@@ -83,12 +86,47 @@
         padding: 0 20px;
         border: none;
       }
+      /* Top-right over the preview video: stop button (red square) and
+         eye toggle next to it. The language switcher is not shown on
+         this page, so the corner is free. */
+      #toggle-preview,
+      #stop-button {
+        position: fixed;
+        top: 12px;
+        z-index: 9998;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: rgba(20, 20, 20, 0.65);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        padding: 0;
+      }
+      #toggle-preview {
+        right: 12px;
+      }
+      #stop-button {
+        right: 66px;
+      }
     </style>
     <script defer src="/i18n.js"></script>
     <script defer src="./publisher.js"></script>
   </head>
   <body>
     <video id="video" muted autoplay playsinline></video>
+
+    <button id="toggle-preview" type="button" title="Hide preview" aria-label="Hide preview">
+      <svg id="eye-open-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <svg id="eye-closed-icon" style="display: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+    </button>
+
+    <button id="stop-button" type="button" title="Stop streaming" aria-label="Stop streaming">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="2" fill="#e5484d"></rect></svg>
+    </button>
 
     <div id="controls">
       <div id="items">
@@ -161,6 +199,10 @@
       const controls = document.getElementById("controls");
       const message = document.getElementById("message");
       const publishButton = document.getElementById("publish-button");
+      const togglePreviewButton = document.getElementById("toggle-preview");
+      const stopButton = document.getElementById("stop-button");
+      const eyeOpenIcon = document.getElementById("eye-open-icon");
+      const eyeClosedIcon = document.getElementById("eye-closed-icon");
 
       const videoForm = {
         device: document.getElementById("video-device"),
@@ -179,6 +221,7 @@
       };
 
       let publisher = null;
+      let currentStream = null;
 
       const setMessage = (str) => {
         message.innerText = str;
@@ -187,8 +230,57 @@
       const t = (key) =>
         window.QuestI18n !== undefined ? QuestI18n.t(key) : key;
 
+      // Eye button over the outgoing preview: really stops/restarts the
+      // local preview (pause + detach srcObject) so a hidden preview
+      // costs no decoding/rendering. The published stream itself uses
+      // the same tracks through the publisher and is never touched.
+      let previewVisible = true;
+
+      const updateTogglePreview = () => {
+        eyeOpenIcon.style.display = previewVisible ? "block" : "none";
+        eyeClosedIcon.style.display = previewVisible ? "none" : "block";
+        const label = t(previewVisible ? "publish.hidePreview" : "publish.showPreview");
+        togglePreviewButton.title = label;
+        togglePreviewButton.setAttribute("aria-label", label);
+        togglePreviewButton.setAttribute(
+          "aria-pressed",
+          previewVisible ? "true" : "false",
+        );
+      };
+
+      togglePreviewButton.addEventListener("click", () => {
+        previewVisible = !previewVisible;
+        if (!previewVisible) {
+          video.pause();
+          video.srcObject = null;
+        } else if (currentStream !== null) {
+          video.srcObject = currentStream;
+          video.play().catch(() => {});
+        }
+        updateTogglePreview();
+      });
+
+      stopButton.addEventListener("click", async () => {
+        if (currentStream !== null) {
+          currentStream.getTracks().forEach((track) => track.stop());
+          currentStream = null;
+        }
+        if (publisher !== null) {
+          publisher.close();
+          publisher = null;
+        }
+        // Let the DTLS close notification flush before navigating away,
+        // otherwise the server only notices via ICE timeout and viewers
+        // hang for ~15s before seeing the stream end.
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        window.location.href = "/";
+      });
+
       const onStream = (stream) => {
-        video.srcObject = stream;
+        currentStream = stream;
+        if (previewVisible) {
+          video.srcObject = stream;
+        }
 
         publisher = new MediaMTXWebRTCPublisher({
           url: new URL("whip", window.location.href) + window.location.search,
@@ -210,6 +302,11 @@
       const onPublish = () => {
         controls.style.display = "none";
         video.style.display = "block";
+        togglePreviewButton.style.display = "flex";
+        stopButton.style.display = "flex";
+        stopButton.title = t("publish.stopStreaming");
+        stopButton.setAttribute("aria-label", t("publish.stopStreaming"));
+        updateTogglePreview();
         setMessage(t("publish.connecting"));
 
         const videoId = videoForm.device.value;
@@ -479,7 +576,8 @@
         };
 
         if (window.QuestI18n !== undefined) {
-          QuestI18n.init().then(start, start);
+          // Language switcher lives only on the landing page.
+          QuestI18n.init({ hideSwitcher: true }).then(start, start);
         } else {
           start();
         }

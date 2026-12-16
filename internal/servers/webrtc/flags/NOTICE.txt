@@ -1,0 +1,4 @@
+Flag icons in this folder (en.svg, ru.svg, globe.svg) are from Twemoji:
+https://github.com/twitter/twemoji (assets/svg/1f1ec-1f1e7.svg,
+1f1f7-1f1fa.svg, 1f310.svg), licensed under CC BY 4.0:
+https://creativecommons.org/licenses/by/4.0/

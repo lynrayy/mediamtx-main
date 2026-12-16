@@ -437,6 +437,12 @@ func (s *httpServer) onRequest(ctx *gin.Context) {
 		case reLangPack.MatchString(ctx.Request.URL.Path):
 			s.onLangPack(ctx, reLangPack.FindStringSubmatch(ctx.Request.URL.Path)[1])
 
+		case strings.HasPrefix(ctx.Request.URL.Path, "/flags/") && strings.HasSuffix(ctx.Request.URL.Path, ".svg"):
+			code := strings.TrimSuffix(strings.TrimPrefix(ctx.Request.URL.Path, "/flags/"), ".svg")
+			if reLangCode.MatchString(code) {
+				s.onFlag(ctx, code)
+			}
+
 		case ctx.Request.URL.Path == "/favicon.ico":
 
 		case ctx.Request.URL.Path == "/":

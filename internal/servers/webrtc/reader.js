@@ -64,6 +64,15 @@ class MediaMTXWebRTCReader {
     }
   }
 
+  /**
+   * Current peer connection (or null). Added for questStreamReciever:
+   * the viewing page polls inbound-rtp statistics to detect a stalled
+   * stream faster than ICE consent timeout does.
+   */
+  getPeerConnection() {
+    return this.#pc;
+  }
+
   static #supportsNonAdvertisedCodec(codec, fmtp) {
     return new Promise((resolve) => {
       const pc = new RTCPeerConnection({ iceServers: [] });

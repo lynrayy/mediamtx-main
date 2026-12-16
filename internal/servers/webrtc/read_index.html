@@ -53,6 +53,68 @@
       let defaultControls = false;
       let reader = null;
 
+      // Once a stream was actually playing, its end (track ended / peer
+      // connection closed after the publisher stops) returns the viewer
+      // to the landing page instead of retrying forever. Before the
+      // first track arrives, errors keep the usual retry behaviour.
+      let streamWasActive = false;
+      let goingHome = false;
+
+      const goHome = () => {
+        if (!goingHome) {
+          goingHome = true;
+          window.location.href = "/";
+        }
+      };
+
+      // Stalled-stream detector: when the publisher stops, the server
+      // closes the session abruptly and the browser may take an ICE
+      // consent timeout (~15s) to notice. Poll inbound video bytes
+      // instead: no growth for a few seconds means the stream ended.
+      let statsTimer = null;
+      let lastVideoBytes = -1;
+      let staleChecks = 0;
+
+      const startStaleWatcher = () => {
+        if (statsTimer !== null) {
+          return;
+        }
+        statsTimer = window.setInterval(async () => {
+          const pc =
+            reader !== null && reader.getPeerConnection !== undefined
+              ? reader.getPeerConnection()
+              : null;
+          if (pc === null || pc === undefined) {
+            return;
+          }
+          try {
+            const stats = await pc.getStats();
+            let total = 0;
+            stats.forEach((s) => {
+              if (
+                s.type === "inbound-rtp" &&
+                (s.mediaType === "video" || s.kind === "video")
+              ) {
+                total += s.bytesReceived || 0;
+              }
+            });
+            if (lastVideoBytes >= 0) {
+              if (total === lastVideoBytes) {
+                staleChecks++;
+                if (staleChecks >= 4) {
+                  window.clearInterval(statsTimer);
+                  statsTimer = null;
+                  goHome();
+                }
+              } else {
+                staleChecks = 0;
+              }
+            }
+            lastVideoBytes = total;
+          } catch {}
+        }, 1000);
+      };
+
       const setMessage = (str) => {
         if (str !== "") {
           video.controls = false;
@@ -89,17 +151,48 @@
 
       window.addEventListener("load", () => {
         if (window.QuestI18n !== undefined) {
-          QuestI18n.init();
+          // Language switcher is hidden on the viewing page; the chosen
+          // language (title etc.) is still applied.
+          QuestI18n.init({ hideSwitcher: true });
         }
+
+        document.addEventListener("keydown", (evt) => {
+          if (evt.key === "Escape") {
+            window.location.href = "/";
+          }
+        });
 
         loadAttributesFromQuery();
 
         reader = new MediaMTXWebRTCReader({
           url: new URL("whep", window.location.href) + window.location.search,
           onError: (err) => {
+            if (streamWasActive) {
+              goHome();
+              return;
+            }
             setMessage(err);
           },
           onTrack: (evt) => {
+            streamWasActive = true;
+            startStaleWatcher();
+            const track = evt.track;
+            track.addEventListener("ended", goHome);
+            // The server closes this peer connection abruptly when the
+            // publisher stops, so "ended"/connection-closed can take an
+            // ICE timeout (~15s) to surface. A muted track (no RTP
+            // arriving) is detected much sooner: go home if the track
+            // stays muted for a few seconds.
+            let muteTimer = null;
+            track.addEventListener("mute", () => {
+              muteTimer = window.setTimeout(goHome, 2500);
+            });
+            track.addEventListener("unmute", () => {
+              if (muteTimer !== null) {
+                window.clearTimeout(muteTimer);
+                muteTimer = null;
+              }
+            });
             setMessage("");
             video.srcObject = evt.streams[0];
           },

@@ -37,6 +37,23 @@ var embeddedEnLang []byte
 //go:embed lang/ru.json
 var embeddedRuLang []byte
 
+// Flag icons (Twemoji, CC BY 4.0 — see flags/NOTICE.txt). Emoji flags are
+// not rendered by Chrome on Windows, so real SVG flags are embedded.
+
+//go:embed flags/en.svg
+var flagEnSVG []byte
+
+//go:embed flags/ru.svg
+var flagRuSVG []byte
+
+//go:embed flags/globe.svg
+var flagGlobeSVG []byte
+
+var embeddedFlags = map[string][]byte{
+	"en": flagEnSVG,
+	"ru": flagRuSVG,
+}
+
 var embeddedLangPacks = map[string][]byte{
 	"en": embeddedEnLang,
 	"ru": embeddedRuLang,
@@ -223,6 +240,19 @@ func (s *httpServer) onLangList(ctx *gin.Context) {
 		"default":   def,
 		"languages": metas,
 	})
+}
+
+// onFlag serves the embedded Twemoji flag for a language code; unknown
+// codes get the generic globe icon.
+func (s *httpServer) onFlag(ctx *gin.Context, code string) {
+	byts, ok := embeddedFlags[code]
+	if !ok {
+		byts = flagGlobeSVG
+	}
+	ctx.Header("Cache-Control", "max-age=3600")
+	ctx.Header("Content-Type", "image/svg+xml")
+	ctx.Writer.WriteHeader(http.StatusOK)
+	_, _ = ctx.Writer.Write(byts)
 }
 
 func (s *httpServer) onLangPack(ctx *gin.Context, code string) {
