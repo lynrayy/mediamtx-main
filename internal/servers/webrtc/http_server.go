@@ -41,6 +41,7 @@ var readerJS []byte
 var (
 	reWHIPWHEPNoID   = regexp.MustCompile("^/(.+?)/(whip|whep)$")
 	reWHIPWHEPWithID = regexp.MustCompile("^/(.+?)/(whip|whep)/(.+?)$")
+	reRecordingAPI   = regexp.MustCompile("^/(.+?)/recording/(start|heartbeat|stop|status)(?:/([^/]+))?$")
 )
 
 func trailingSlashLocation(rawPath string, rawQuery string) string {
@@ -86,6 +87,7 @@ type httpServer struct {
 	langDir        string
 	pathManager    serverPathManager
 	parent         *Server
+	recordings     *recordingController
 
 	inner *httpp.Server
 }
@@ -119,6 +121,9 @@ func (s *httpServer) initialize() error {
 		Handler:       router,
 		Parent:        s,
 	}
+	if parent, ok := s.parent.Parent.(recordingCore); ok {
+		s.recordings = newRecordingController(parent)
+	}
 	err := s.inner.Initialize()
 	if err != nil {
 		return err
@@ -133,6 +138,9 @@ func (s *httpServer) Log(level logger.Level, format string, args ...any) {
 }
 
 func (s *httpServer) close() {
+	if s.recordings != nil {
+		s.recordings.close()
+	}
 	s.inner.Close()
 }
 
@@ -380,6 +388,11 @@ func (s *httpServer) middlewarePreflightRequests(ctx *gin.Context) {
 }
 
 func (s *httpServer) onRequest(ctx *gin.Context) {
+	if m := reRecordingAPI.FindStringSubmatch(ctx.Request.URL.Path); m != nil {
+		s.onRecordingAPI(ctx, m[1], m[2], m[3])
+		return
+	}
+
 	// WHIP/WHEP, outside session
 	if m := reWHIPWHEPNoID.FindStringSubmatch(ctx.Request.URL.Path); m != nil {
 		switch ctx.Request.Method {

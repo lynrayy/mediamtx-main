@@ -9,30 +9,75 @@
       body {
         margin: 0;
         padding: 0;
+        width: 100%;
         height: 100%;
         font-family: "Arial", sans-serif;
-        /* dark page background: a hidden preview (eye button) shows
-           as a black screen instead of white */
         background: rgb(30, 30, 30);
       }
-      #video {
+      #header {
         position: absolute;
         top: 0;
         left: 0;
+        z-index: 9999;
+        display: flex;
         width: 100%;
-        height: 100%;
+        height: 58px;
+        align-items: center;
+        justify-content: center;
+        color: white;
+      }
+      #brand {
+        font-size: 20px;
+        font-weight: bold;
+      }
+      #home-button {
+        position: absolute;
+        left: 16px;
+        top: 10px;
+        min-height: 38px;
+        padding: 0 12px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 4px;
+        background: rgba(20, 20, 20, 0.75);
+        color: white;
+        font: inherit;
+        cursor: pointer;
+      }
+      #live-actions {
+        position: absolute;
+        top: 10px;
+        right: 16px;
+        display: flex;
+        flex-direction: row-reverse;
+        gap: 8px;
+      }
+      #video {
+        position: absolute;
+        top: 58px;
+        left: 20px;
+        width: calc(100% - 40px);
+        height: calc(100% - 78px);
+        border-radius: 6px;
+        object-fit: contain;
         background: rgb(30, 30, 30);
       }
       #controls {
+        position: absolute;
+        top: 58px;
+        right: 20px;
+        bottom: 20px;
+        left: 20px;
+        overflow-y: auto;
         display: none;
         flex-shrink: 0;
         align-items: center;
         justify-content: center;
         padding: 10px;
         flex-direction: column;
-        min-height: 100%;
-        width: 100%;
+        min-height: 0;
+        width: auto;
         box-sizing: border-box;
+        border-radius: 6px;
         background: rgb(30, 30, 30);
         color: white;
       }
@@ -86,13 +131,9 @@
         padding: 0 20px;
         border: none;
       }
-      /* Top-right over the preview video: stop button (red square) and
-         eye toggle next to it. The language switcher is not shown on
-         this page, so the corner is free. */
       #toggle-preview,
+      #toggle-mic,
       #stop-button {
-        position: fixed;
-        top: 12px;
         z-index: 9998;
         display: none;
         align-items: center;
@@ -106,11 +147,45 @@
         cursor: pointer;
         padding: 0;
       }
-      #toggle-preview {
-        right: 12px;
-      }
-      #stop-button {
-        right: 66px;
+      @media (max-width: 600px) {
+        #header {
+          height: 92px;
+          align-items: flex-start;
+        }
+        #brand {
+          font-size: 14px;
+          margin-top: 8px;
+        }
+        #home-button {
+          left: 8px;
+          top: 48px;
+          min-height: 36px;
+          padding: 0 8px;
+          font-size: 13px;
+        }
+        #live-actions {
+          top: 48px;
+          right: 8px;
+          gap: 4px;
+        }
+        #toggle-preview,
+        #toggle-mic,
+        #stop-button {
+          width: 36px;
+          height: 36px;
+        }
+        #video {
+          top: 92px;
+          left: 10px;
+          width: calc(100% - 20px);
+          height: calc(100% - 102px);
+        }
+        #controls {
+          top: 92px;
+          right: 10px;
+          bottom: 10px;
+          left: 10px;
+        }
       }
     </style>
     <script defer src="/i18n.js"></script>
@@ -119,14 +194,27 @@
   <body>
     <video id="video" muted autoplay playsinline></video>
 
+    <header id="header">
+      <button id="home-button" type="button" data-i18n="publish.home">
+        На главную
+      </button>
+      <div id="brand">questStreamReciever</div>
+      <div id="live-actions">
     <button id="toggle-preview" type="button" title="Hide preview" aria-label="Hide preview">
       <svg id="eye-open-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
       <svg id="eye-closed-icon" style="display: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
     </button>
 
+    <button id="toggle-mic" type="button" title="Mute microphone" aria-label="Mute microphone">
+      <svg id="mic-on-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+      <svg id="mic-off-icon" style="display: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+    </button>
+
     <button id="stop-button" type="button" title="Stop streaming" aria-label="Stop streaming">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="2" fill="#e5484d"></rect></svg>
     </button>
+      </div>
+    </header>
 
     <div id="controls">
       <div id="items">
@@ -134,6 +222,7 @@
           <label for="video-device" data-i18n="publish.videoDevice">video device</label>
           <select id="video-device">
             <option value="none" data-i18n="publish.none">none</option>
+            <option value="screen" data-i18n="publish.screen" selected>screen</option>
           </select>
         </div>
 
@@ -149,7 +238,7 @@
 
         <div class="item">
           <label for="video-framerate" data-i18n="publish.videoFramerate">video framerate (ideal)</label>
-          <input id="video-framerate" type="text" value="30" />
+          <input id="video-framerate" type="text" value="60" />
         </div>
 
         <div class="item">
@@ -199,10 +288,13 @@
       const controls = document.getElementById("controls");
       const message = document.getElementById("message");
       const publishButton = document.getElementById("publish-button");
+      const homeButton = document.getElementById("home-button");
       const togglePreviewButton = document.getElementById("toggle-preview");
       const stopButton = document.getElementById("stop-button");
       const eyeOpenIcon = document.getElementById("eye-open-icon");
       const eyeClosedIcon = document.getElementById("eye-closed-icon");
+      const micOnIcon = document.getElementById("mic-on-icon");
+      const micOffIcon = document.getElementById("mic-off-icon");
 
       const videoForm = {
         device: document.getElementById("video-device"),
@@ -222,9 +314,84 @@
 
       let publisher = null;
       let currentStream = null;
+      let sourceStreams = [];
+      let activeAudioContext = null;
+      let microphoneGain = null;
+      let microphoneTracks = [];
 
       const setMessage = (str) => {
         message.innerText = str;
+      };
+
+      const stopCapturedMedia = () => {
+        const streams = new Set(
+          [currentStream, ...sourceStreams].filter(Boolean),
+        );
+        streams.forEach((stream) =>
+          stream.getTracks().forEach((track) => track.stop()),
+        );
+        currentStream = null;
+        sourceStreams = [];
+        microphoneTracks = [];
+        microphoneGain = null;
+        if (activeAudioContext !== null) {
+          activeAudioContext.close().catch((err) => {
+            console.warn("Unable to close audio context:", err);
+          });
+          activeAudioContext = null;
+        }
+      };
+
+      const combineScreenAndMic = async (
+        screenStream,
+        microphoneStream,
+        audioContext,
+      ) => {
+        const displayAudioTracks = screenStream.getAudioTracks();
+        const microphoneTracks =
+          microphoneStream === null ? [] : microphoneStream.getAudioTracks();
+        const audioTracks = [...displayAudioTracks, ...microphoneTracks];
+        let outputAudioTracks = audioTracks;
+
+        if (audioTracks.length > 1) {
+          if (audioContext === null) {
+            throw new Error("Audio mixing is not supported by this browser.");
+          }
+          await audioContext.resume();
+          const destination = audioContext.createMediaStreamDestination();
+          for (const track of displayAudioTracks) {
+            audioContext
+              .createMediaStreamSource(new MediaStream([track]))
+              .connect(destination);
+          }
+          if (microphoneTracks.length > 0) {
+            microphoneGain = audioContext.createGain();
+            microphoneGain.gain.value = micEnabled ? 1 : 0;
+            for (const track of microphoneTracks) {
+              audioContext
+                .createMediaStreamSource(new MediaStream([track]))
+                .connect(microphoneGain);
+            }
+            microphoneGain.connect(destination);
+          }
+          outputAudioTracks = destination.stream.getAudioTracks();
+          activeAudioContext = audioContext;
+        } else {
+          if (audioContext !== null) {
+            await audioContext.close();
+          }
+          microphoneTracks.forEach((track) => {
+            track.enabled = micEnabled;
+          });
+        }
+
+        return {
+          stream: new MediaStream([
+            ...screenStream.getVideoTracks(),
+            ...outputAudioTracks,
+          ]),
+          microphoneTracks,
+        };
       };
 
       const t = (key) =>
@@ -260,11 +427,37 @@
         updateTogglePreview();
       });
 
-      stopButton.addEventListener("click", async () => {
-        if (currentStream !== null) {
-          currentStream.getTracks().forEach((track) => track.stop());
-          currentStream = null;
+      // Microphone toggle: mutes/unmutes audio tracks in the published stream
+      let micEnabled = true;
+
+      const updateToggleMic = () => {
+        micOnIcon.style.display = micEnabled ? "block" : "none";
+        micOffIcon.style.display = micEnabled ? "none" : "block";
+        const label = t(micEnabled ? "publish.muteMic" : "publish.unmuteMic");
+        toggleMicButton.title = label;
+        toggleMicButton.setAttribute("aria-label", label);
+        toggleMicButton.setAttribute("aria-pressed", micEnabled ? "true" : "false");
+      };
+
+      const toggleMicButton = document.getElementById("toggle-mic");
+      toggleMicButton.addEventListener("click", () => {
+        micEnabled = !micEnabled;
+        if (microphoneGain !== null && activeAudioContext !== null) {
+          microphoneGain.gain.setValueAtTime(
+            micEnabled ? 1 : 0,
+            activeAudioContext.currentTime,
+          );
+        } else {
+          microphoneTracks.forEach((track) => {
+            track.enabled = micEnabled;
+          });
         }
+        updateToggleMic();
+      });
+
+      const stopStreamingAndGoHome = async () => {
+        const wasPublishing = publisher !== null;
+        stopCapturedMedia();
         if (publisher !== null) {
           publisher.close();
           publisher = null;
@@ -272,12 +465,19 @@
         // Let the DTLS close notification flush before navigating away,
         // otherwise the server only notices via ICE timeout and viewers
         // hang for ~15s before seeing the stream end.
-        await new Promise((resolve) => setTimeout(resolve, 800));
+        if (wasPublishing) {
+          await new Promise((resolve) => setTimeout(resolve, 800));
+        }
         window.location.href = "/";
-      });
+      };
 
-      const onStream = (stream) => {
+      stopButton.addEventListener("click", stopStreamingAndGoHome);
+      homeButton.addEventListener("click", stopStreamingAndGoHome);
+
+      const onStream = (stream, streams, micTracks) => {
         currentStream = stream;
+        sourceStreams = streams;
+        microphoneTracks = micTracks;
         if (previewVisible) {
           video.srcObject = stream;
         }
@@ -300,66 +500,188 @@
       };
 
       const onPublish = () => {
-        controls.style.display = "none";
-        video.style.display = "block";
-        togglePreviewButton.style.display = "flex";
-        stopButton.style.display = "flex";
-        stopButton.title = t("publish.stopStreaming");
-        stopButton.setAttribute("aria-label", t("publish.stopStreaming"));
-        updateTogglePreview();
-        setMessage(t("publish.connecting"));
-
         const videoId = videoForm.device.value;
         const audioId = audioForm.device.value;
 
+        if (videoId === "none") {
+          setMessage(t("publish.noVideoSource"));
+          return;
+        }
+        if (
+          videoId === "screen" &&
+          typeof navigator.mediaDevices.getDisplayMedia !== "function"
+        ) {
+          setMessage(t("publish.screenUnsupported"));
+          return;
+        }
+        if (
+          videoId !== "screen" &&
+          typeof navigator.mediaDevices.getUserMedia !== "function"
+        ) {
+          setMessage(t("publish.noMedia"));
+          return;
+        }
+
         let mediaPromise;
 
-        if (videoId !== "screen") {
-          let videoOpts = false;
+        if (videoId === "screen") {
+          const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+          let captureAudioContext = null;
+          if (audioId !== "none" && typeof AudioContextClass === "function") {
+            captureAudioContext = new AudioContextClass();
+            captureAudioContext.resume().catch((err) => {
+              console.warn("Unable to resume audio context:", err);
+            });
+          }
 
-          if (videoId !== "none") {
-            videoOpts = {
-              deviceId: videoId,
-              width: { ideal: videoForm.width.value },
-              height: { ideal: videoForm.height.value },
-              frameRate: { ideal: videoForm.framerate.value },
-            };
+          let displayPromise;
+          try {
+            displayPromise = navigator.mediaDevices.getDisplayMedia({
+              video: {
+                width: { ideal: Number(videoForm.width.value) },
+                height: { ideal: Number(videoForm.height.value) },
+                frameRate: { ideal: Number(videoForm.framerate.value) },
+              },
+              audio: true,
+            });
+          } catch (err) {
+            if (captureAudioContext !== null) {
+              captureAudioContext.close().catch((closeErr) => {
+                console.warn("Unable to close audio context:", closeErr);
+              });
+            }
+            setMessage(err.toString());
+            return;
+          }
+          let microphonePromise = Promise.resolve(null);
+          if (audioId !== "none") {
+            const audioConstraints =
+              audioId === "" ? {} : { deviceId: { ideal: audioId } };
+            if (!audioForm.voice.checked) {
+              audioConstraints.autoGainControl = false;
+              audioConstraints.echoCancellation = false;
+              audioConstraints.noiseSuppression = false;
+            }
+            microphonePromise = Promise.resolve().then(() =>
+              navigator.mediaDevices.getUserMedia({
+                video: false,
+                audio: audioConstraints,
+              }),
+            );
+          }
+          mediaPromise = Promise.allSettled([
+            displayPromise,
+            microphonePromise,
+          ]).then(async ([displayResult, microphoneResult]) => {
+            if (displayResult.status === "rejected") {
+              if (
+                microphoneResult.status === "fulfilled" &&
+                microphoneResult.value !== null
+              ) {
+                microphoneResult.value
+                  .getTracks()
+                  .forEach((track) => track.stop());
+              }
+              if (captureAudioContext !== null) {
+                await captureAudioContext.close().catch((err) => {
+                  console.warn("Unable to close audio context:", err);
+                });
+              }
+              throw displayResult.reason;
+            }
+            const screenStream = displayResult.value;
+            if (microphoneResult.status === "rejected") {
+              screenStream.getTracks().forEach((track) => track.stop());
+              if (captureAudioContext !== null) {
+                await captureAudioContext.close().catch((err) => {
+                  console.warn("Unable to close audio context:", err);
+                });
+              }
+              throw microphoneResult.reason;
+            }
+            const microphoneStream = microphoneResult.value;
+            try {
+              const { stream, microphoneTracks: micTracks } =
+                await combineScreenAndMic(
+                  screenStream,
+                  microphoneStream,
+                  captureAudioContext,
+                );
+              return {
+                stream,
+                sources: [screenStream, microphoneStream].filter(Boolean),
+                microphoneTracks: micTracks,
+              };
+            } catch (err) {
+              screenStream.getTracks().forEach((track) => track.stop());
+              if (microphoneStream !== null) {
+                microphoneStream.getTracks().forEach((track) => track.stop());
+              }
+              if (captureAudioContext !== null) {
+                await captureAudioContext.close().catch((closeErr) => {
+                  console.warn("Unable to close audio context:", closeErr);
+                });
+              }
+              throw err;
+            }
+          });
+        } else if (videoId !== "none") {
+          const videoOpts = {
+            width: { ideal: Number(videoForm.width.value) },
+            height: { ideal: Number(videoForm.height.value) },
+            frameRate: { ideal: Number(videoForm.framerate.value) },
+          };
+          if (videoId !== "") {
+            videoOpts.deviceId = { ideal: videoId };
           }
 
           let audioOpts = false;
-
           if (audioId !== "none") {
-            audioOpts = {
-              deviceId: audioId,
-            };
-
+            audioOpts = audioId === "" ? true : { deviceId: { ideal: audioId } };
             const voice = audioForm.voice.checked;
-            if (!voice) {
+            if (!voice && audioOpts !== true) {
               audioOpts.autoGainControl = false;
               audioOpts.echoCancellation = false;
               audioOpts.noiseSuppression = false;
             }
           }
 
-          mediaPromise = navigator.mediaDevices.getUserMedia({
-            video: videoOpts,
-            audio: audioOpts,
-          });
-        } else {
-          mediaPromise = navigator.mediaDevices.getDisplayMedia({
-            video: {
-              width: { ideal: videoForm.width.value },
-              height: { ideal: videoForm.height.value },
-              frameRate: { ideal: videoForm.framerate.value },
-              cursor: "always",
-            },
-            audio: true,
-          });
+          try {
+            mediaPromise = navigator.mediaDevices
+              .getUserMedia({ video: videoOpts, audio: audioOpts })
+              .then((stream) => ({
+                stream,
+                sources: [stream],
+                microphoneTracks: stream.getAudioTracks(),
+              }));
+          } catch (err) {
+            setMessage(err.toString());
+            return;
+          }
         }
 
+        controls.style.display = "none";
+        video.style.display = "block";
+        togglePreviewButton.style.display = "flex";
+        toggleMicButton.style.display = "flex";
+        stopButton.style.display = "flex";
+        stopButton.title = t("publish.stopStreaming");
+        stopButton.setAttribute("aria-label", t("publish.stopStreaming"));
+        updateTogglePreview();
+        setMessage(t("publish.connecting"));
+
         mediaPromise
-          .then((stream) => onStream(stream))
+          .then(({ stream, sources, microphoneTracks: micTracks }) =>
+            onStream(stream, sources, micTracks),
+          )
           .catch((err) => {
+            stopCapturedMedia();
+            controls.style.display = "flex";
+            video.style.display = "none";
+            togglePreviewButton.style.display = "none";
+            toggleMicButton.style.display = "none";
+            stopButton.style.display = "none";
             setMessage(err.toString());
           });
       };
@@ -373,49 +695,52 @@
         return false;
       };
 
-      const populateDevices = () => {
-        return navigator.mediaDevices.enumerateDevices().then((devices) => {
-          for (const device of devices) {
-            // Without camera/microphone permission browsers return devices
-            // with an empty deviceId/label; skip those placeholders.
-            if (
-              device.deviceId !== "" &&
-              (device.kind === "videoinput" || device.kind === "audioinput")
-            ) {
-              const select =
-                device.kind === "videoinput"
-                  ? videoForm.device
-                  : audioForm.device;
+      const populateDevices = (devices, permissionGranted) => {
+        const audioSelect = audioForm.device;
+        const videoSelect = videoForm.device;
+        const selectedVideo = videoSelect.value;
+        const selectedAudio = audioSelect.value;
 
-              if (!selectHasOption(select, device.deviceId)) {
-                const opt = document.createElement("option");
-                opt.value = device.deviceId;
-                opt.text = device.label;
-                select.appendChild(opt);
-              }
-            }
-          }
+        videoSelect.querySelectorAll("option[data-device-id]").forEach((option) => option.remove());
+        while (audioSelect.options.length > 1) {
+          audioSelect.remove(1);
+        }
 
-          if (navigator.mediaDevices.getDisplayMedia !== undefined) {
+        const cameras = devices.filter(
+          (device) =>
+            permissionGranted.video &&
+            device.kind === "videoinput" &&
+            device.deviceId !== "",
+        );
+        for (const [index, device] of cameras.entries()) {
+          const option = document.createElement("option");
+          option.dataset.deviceId = "true";
+          option.value = device.deviceId;
+          option.text = device.label || `${t("publish.camera")} ${index + 1}`;
+          videoSelect.appendChild(option);
+        }
+
+        for (const device of devices) {
+          if (
+            permissionGranted.audio &&
+            device.kind === "audioinput" &&
+            device.deviceId !== ""
+          ) {
             const opt = document.createElement("option");
-            opt.value = "screen";
-            opt.text = t("publish.screen");
-            videoForm.device.appendChild(opt);
+            opt.value = device.deviceId;
+            opt.text =
+              device.label ||
+              `${t("publish.microphone")} ${audioSelect.options.length}`;
+            audioSelect.appendChild(opt);
           }
+        }
 
-          // Screen sharing is the default source (questStreamReciever):
-          // pre-select it when available, otherwise the first device.
-          if (selectHasOption(videoForm.device, "screen")) {
-            videoForm.device.value = "screen";
-          } else if (videoForm.device.children.length > 1) {
-            videoForm.device.value = videoForm.device.children[1].value;
-          }
-
-          // set first available device as default device
-          if (audioForm.device.children.length !== 0) {
-            audioForm.device.value = audioForm.device.children[1].value;
-          }
-        });
+        videoForm.device.value = selectHasOption(videoSelect, selectedVideo)
+          ? selectedVideo
+          : "screen";
+        audioSelect.value = selectHasOption(audioSelect, selectedAudio)
+          ? selectedAudio
+          : "none";
       };
 
       const populateCodecs = () => {
@@ -426,14 +751,13 @@
         return tempPC.createOffer().then((desc) => {
           const sdp = desc.sdp.toLowerCase();
 
-          // H264 first: it is the most compatible default for screen
-          // sharing across browsers/devices (first option is selected).
+          // Prefer H265 when supported; the first available codec is selected.
           for (const codec of [
+            "h265/90000",
             "h264/90000",
             "vp8/90000",
             "vp9/90000",
             "av1/90000",
-            "h265/90000",
           ]) {
             if (sdp.includes(codec)) {
               const opt = document.createElement("option");
@@ -464,13 +788,8 @@
       const loadDevices = () => {
         setMessage(t("publish.loadingDevices"));
 
-        // Screen capture must work without camera/microphone permission
-        // upfront (e.g. Quest/phone browsers that deny the camera or have
-        // none). Enumerate best-effort only; a camera picked later still
-        // triggers getUserMedia in onPublish.
-        // A timeout guards against browsers where enumerateDevices() or
-        // createOffer() never settles: the publish button must appear
-        // anyway, with sane fallbacks (screen source, H264/Opus).
+        // A timeout guards against browsers where enumeration or createOffer()
+        // never settles; permission prompts themselves are allowed to finish.
         const withTimeout = (p, ms) =>
           Promise.race([
             p,
@@ -486,17 +805,77 @@
           }
         };
 
-        return Promise.all([
-          withTimeout(populateDevices().catch(() => {}), 3000),
-          withTimeout(populateCodecs().catch(() => {}), 3000),
-        ]).then(() => {
-          if (navigator.mediaDevices.getDisplayMedia !== undefined) {
-            addOptionIfMissing(videoForm.device, "screen", t("publish.screen"));
-            videoForm.device.value = "screen";
+        const requestInitialPermissions = async () => {
+          if (typeof navigator.mediaDevices.getUserMedia !== "function") {
+            return { video: false, audio: false };
           }
-          addOptionIfMissing(videoForm.codec, "h264/90000", "H264");
-          addOptionIfMissing(audioForm.codec, "opus/48000", "OPUS");
-        });
+
+          const granted = { video: false, audio: false };
+          const permissionRequests = ["video", "audio"].map((kind) =>
+            Promise.resolve()
+              .then(() =>
+                navigator.mediaDevices.getUserMedia(
+                  kind === "video"
+                    ? { video: true, audio: false }
+                    : { video: false, audio: true },
+                ),
+              )
+              .then(
+                (stream) => {
+                  stream.getTracks().forEach((track) => track.stop());
+                  return true;
+                },
+                (err) => {
+                  console.warn(`Unable to request ${kind} permission:`, err);
+                  return false;
+                },
+              ),
+          );
+          permissionRequests.forEach((request, index) => {
+            request
+              .then((hasPermission) => {
+                granted[index === 0 ? "video" : "audio"] = hasPermission;
+                return enumerateAndPopulate({ ...granted });
+              })
+              .catch((err) => {
+                console.warn("Unable to refresh media devices:", err);
+              });
+          });
+          const pendingPermissions = Promise.all(permissionRequests).then(
+            ([video, audio]) => ({ video, audio }),
+          );
+          const result = await withTimeout(pendingPermissions, 3000);
+          return result !== undefined ? result : { ...granted };
+        };
+
+        const enumerateAndPopulate = (permissionGranted) => {
+          if (typeof navigator.mediaDevices.enumerateDevices !== "function") {
+            return Promise.resolve();
+          }
+          return navigator.mediaDevices
+            .enumerateDevices()
+            .then((devices) => populateDevices(devices, permissionGranted))
+            .catch((err) => {
+              console.warn("Unable to enumerate media devices:", err);
+            });
+        };
+
+        return requestInitialPermissions()
+          .then((permissionGranted) => {
+            return Promise.all([
+              withTimeout(enumerateAndPopulate(permissionGranted), 3000),
+              withTimeout(
+                populateCodecs().catch((err) => {
+                  console.warn("Unable to enumerate codecs:", err);
+                }),
+                3000,
+              ),
+            ]);
+          })
+          .then(() => {
+            addOptionIfMissing(videoForm.codec, "h264/90000", "H264");
+            addOptionIfMissing(audioForm.codec, "opus/48000", "OPUS");
+          });
       };
 
       const setupEventListeners = () => {
@@ -587,6 +966,7 @@
         if (publisher !== null) {
           publisher.close();
         }
+        stopCapturedMedia();
       });
     </script>
   </body>

@@ -73,6 +73,13 @@ class MediaMTXWebRTCReader {
     return this.#pc;
   }
 
+  /**
+   * Restart a stalled connection using the normal retry flow.
+   */
+  restart() {
+    this.#handleError("connection restarted");
+  }
+
   static #supportsNonAdvertisedCodec(codec, fmtp) {
     return new Promise((resolve) => {
       const pc = new RTCPeerConnection({ iceServers: [] });
@@ -670,6 +677,14 @@ class MediaMTXWebRTCReader {
   }
 
   #onTrack(evt) {
+    if (evt.receiver !== undefined && "jitterBufferTarget" in evt.receiver) {
+      try {
+        evt.receiver.jitterBufferTarget = 150;
+      } catch (err) {
+        console.warn("Unable to set WebRTC jitter buffer target:", err);
+      }
+    }
+
     if (this.#conf.onTrack !== undefined) {
       this.#conf.onTrack(evt);
     }

@@ -38,6 +38,8 @@ dist\
 
 ## Настройки (`settings.ini` рядом с exe)
 
+- `version` — информационная версия приложения, задаётся исходником `appVersion`
+  в `main.go` и обновляется скриптом сборки
 - `port` — TCP-порт веб-интерфейса (по умолчанию 8889)
 - `icePort` — UDP-порт WebRTC (по умолчанию 8189)
 - `https` — держать включённым (`true`) для захвата экрана с другого устройства
@@ -64,7 +66,8 @@ dist\
 ```
 
 Скрипт соберёт `dist\questStreamReciever.exe` и положит рядом `settings.ini`
-и `lang\en.json`/`ru.json` (существующие пользовательские файлы не затирает).
-Docker и Makefile не используются. Исходники MediaMTX лежат в `internal\`,
+и `lang\en.json`/`ru.json`. Версия из `appVersion` в `main.go` попадёт в
+`settings.ini` и Windows-метаданные exe; остальные пользовательские настройки
+сохраняются. Docker и Makefile не используются. Исходники MediaMTX лежат в `internal\`,
 обёртка для Windows — `main.go`, `consolelang.go`, `console_windows.go`,
 `mdns.go` в корне.

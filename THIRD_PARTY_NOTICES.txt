@@ -1,0 +1,25 @@
+questStreamReciever includes an embedded FFmpeg binary.
+
+FFmpeg build
+------------
+Project: FFmpeg-Builds (Windows x64, static GPL build)
+Version: FFmpeg n9.1
+Archive:
+https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-win64-gpl-9.1.zip
+SHA-256:
+a9d84520a101a59d5c9b19fefa317dbd1ec05c4fc9a51277527b7120b6b1800e
+
+The FFmpeg build enables GPL components, including libx264 and libx265.
+FFmpeg, libx264, and libx265 are distributed under GPL-2.0-or-later. The
+combined application binary is therefore distributed under GPL-2.0-or-later.
+The source code and build recipes are available from:
+https://github.com/FFmpeg/FFmpeg/tree/n9.1
+https://github.com/FFmpeg-Builds/FFmpeg-Builds
+https://code.videolan.org/videolan/x264
+https://bitbucket.org/multicoreware/x265_git/
+
+License texts:
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+https://ffmpeg.org/legal.html
+
+FFmpeg is a trademark of Fabrice Bellard.

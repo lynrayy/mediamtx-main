@@ -23,6 +23,8 @@ import (
 const appName = "questStreamReciever"
 const streamPath = "screen"
 
+const appVersion = "1.1.0"
+
 type settings struct {
 	Port        int
 	ICEPort     int
@@ -44,6 +46,9 @@ func defaultSettings() *settings {
 const defaultSettingsINI = `; questStreamReciever — настройки
 ; Файл лежит рядом с questStreamReciever.exe.
 ; Изменения вступают в силу после перезапуска программы.
+
+; Версия приложения (синхронизируется с метаданными exe при сборке).
+version=__APP_VERSION__
 
 [server]
 
@@ -100,7 +105,8 @@ func loadSettings(path string) *settings {
 	byts, err := os.ReadFile(path)
 	if err != nil {
 		if os.IsNotExist(err) {
-			if werr := os.WriteFile(path, []byte(defaultSettingsINI), 0o644); werr == nil {
+			config := strings.ReplaceAll(defaultSettingsINI, "__APP_VERSION__", appVersion)
+			if werr := os.WriteFile(path, []byte(config), 0o644); werr == nil {
 				fmt.Printf(ui.settingsCreated, path)
 			} else {
 				fmt.Printf(ui.settingsCreateFailed, path, werr)
@@ -207,7 +213,7 @@ func (s *settings) buildInternalConfig(certPath string, keyPath string) string {
 		b.WriteString("      - action: publish\n")
 		b.WriteString("      - action: read\n")
 	}
-	b.WriteString("paths:\n  all_others:\n    source: publisher\n")
+	b.WriteString("paths:\n  screen:\n    source: publisher\n")
 	return b.String()
 }
 
@@ -265,7 +271,7 @@ func main() {
 			printUsage()
 			return
 		case arg == "--version" || arg == "-version":
-			fmt.Printf("%s 1.0 (MediaMTX WebRTC)\n", appName)
+			fmt.Printf("%s %s (MediaMTX WebRTC)\n", appName, appVersion)
 			return
 		case strings.HasSuffix(strings.ToLower(arg), ".ini"):
 			if filepath.IsAbs(arg) {

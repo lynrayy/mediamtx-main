@@ -9,8 +9,70 @@
       body {
         margin: 0;
         padding: 0;
+        width: 100%;
         height: 100%;
         font-family: "Arial", sans-serif;
+        background: rgb(30, 30, 30);
+        color: white;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      #header {
+        position: relative;
+        display: flex;
+        flex: 0 0 58px;
+        align-items: center;
+        justify-content: center;
+      }
+      #brand {
+        font-size: 20px;
+        font-weight: bold;
+      }
+      #top-home,
+      #header-actions button {
+        position: absolute;
+        top: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        box-sizing: border-box;
+        padding: 0 12px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 4px;
+        background: rgba(20, 20, 20, 0.75);
+        color: white;
+        font: inherit;
+        text-decoration: none;
+      }
+      #top-home {
+        left: 16px;
+      }
+      #header-actions {
+        right: 16px;
+        position: absolute;
+        top: 10px;
+        display: flex;
+        gap: 8px;
+      }
+      #header-actions button {
+        position: static;
+        cursor: pointer;
+      }
+      #header-actions button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+      }
+      #player-container {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0 20px 20px;
+        overflow: hidden;
+        border-radius: 6px;
+        background: #111;
       }
       #video {
         position: absolute;
@@ -18,62 +80,238 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgb(30, 30, 30);
+        object-fit: contain;
+        background: #111;
       }
       #message {
         position: absolute;
-        left: 0;
-        top: 0;
+        inset: 0;
         width: 100%;
         height: 100%;
         display: flex;
+        flex-direction: column;
         align-items: center;
-        text-align: center;
         justify-content: center;
+        gap: 18px;
         font-size: 16px;
         font-weight: bold;
         color: white;
-        pointer-events: none;
         padding: 20px;
         box-sizing: border-box;
         text-shadow: 0 0 5px black;
+        background: rgba(20, 20, 20, 0.72);
+        text-align: center;
+      }
+      #status-home {
+        padding: 10px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        border-radius: 4px;
+        background: rgba(20, 20, 20, 0.8);
+        color: white;
+        font-weight: normal;
+        text-decoration: none;
+        text-shadow: none;
+      }
+      #recording-status {
+        position: absolute;
+        z-index: 3;
+        left: 50%;
+        bottom: 12px;
+        max-width: calc(100% - 24px);
+        transform: translateX(-50%);
+        padding: 8px 12px;
+        border-radius: 4px;
+        background: rgba(20, 20, 20, 0.85);
+        color: white;
+        text-align: center;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 600px) {
+        #header {
+          flex-basis: 92px;
+          align-items: flex-start;
+        }
+        #player-container {
+          margin: 0 10px 10px;
+        }
+        #brand {
+          font-size: 14px;
+          margin-top: 8px;
+        }
+        #top-home,
+        #header-actions button {
+          top: 48px;
+          min-height: 36px;
+          padding: 0 8px;
+          font-size: 13px;
+        }
+        #top-home {
+          left: 8px;
+        }
+        #header-actions {
+          right: 8px;
+          top: 48px;
+          gap: 4px;
+        }
+      }
+      html:fullscreen,
+      html:-webkit-full-screen {
+        width: 100%;
+        height: 100%;
+      }
+      html:fullscreen body,
+      html:-webkit-full-screen body {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      html:fullscreen #header,
+      html:-webkit-full-screen #header {
+        position: absolute;
+        z-index: 2;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 58px;
+        flex: none;
+        background: linear-gradient(rgba(0, 0, 0, 0.65), transparent);
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+      }
+      html:fullscreen #player-container,
+      html:-webkit-full-screen #player-container {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border-radius: 0;
+      }
+      html:fullscreen body.fullscreen-controls-hidden #header,
+      html:-webkit-full-screen body.fullscreen-controls-hidden #header {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      @media (max-width: 600px) {
+        html:fullscreen #header,
+        html:-webkit-full-screen #header {
+          flex-basis: 58px;
+        }
+        html:fullscreen #brand,
+        html:-webkit-full-screen #brand {
+          margin-top: 0;
+          font-size: 16px;
+        }
+        html:fullscreen #top-home,
+        html:fullscreen #header-actions button,
+        html:-webkit-full-screen #top-home,
+        html:-webkit-full-screen #header-actions button {
+          top: 10px;
+        }
+        html:fullscreen #header-actions,
+        html:-webkit-full-screen #header-actions {
+          top: 10px;
+        }
       }
     </style>
     <script defer src="/i18n.js"></script>
     <script defer src="./reader.js"></script>
   </head>
   <body>
-    <video id="video"></video>
-    <div id="message"></div>
+    <header id="header">
+      <a id="top-home" href="/" data-i18n="reader.home" hidden>На главную</a>
+      <div id="brand">questStreamReciever</div>
+      <div id="header-actions">
+        <button id="sound-toggle" type="button" data-i18n="reader.enableSound" hidden>
+          Включить звук
+        </button>
+        <button id="fullscreen-toggle" type="button" data-i18n="reader.fullscreen" hidden>
+          На весь экран
+        </button>
+        <button id="record-toggle" type="button" data-i18n="reader.startRecording">
+          Начать запись
+        </button>
+      </div>
+    </header>
+    <main id="player-container">
+      <video id="video" autoplay muted playsinline></video>
+      <div id="message" role="status" aria-live="polite">
+        <span id="status-text"></span>
+        <a id="status-home" href="/" data-i18n="reader.home">На главную</a>
+      </div>
+      <div id="recording-status" role="status" aria-live="polite" hidden></div>
+    </main>
 
     <script>
       const video = document.getElementById("video");
+      const header = document.getElementById("header");
+      const playerContainer = document.getElementById("player-container");
       const message = document.getElementById("message");
+      const statusText = document.getElementById("status-text");
+      const topHomeButton = document.getElementById("top-home");
+      const soundToggle = document.getElementById("sound-toggle");
+      const fullscreenToggle = document.getElementById("fullscreen-toggle");
+      const recordToggle = document.getElementById("record-toggle");
+      const recordingStatus = document.getElementById("recording-status");
 
-      let defaultControls = false;
       let reader = null;
+      let videoFrameReceived = false;
+      let currentStatus = "waitingImage";
+      let fullscreenAvailable = false;
+      let fullscreenControlsTimer = null;
+      let recordingToken = null;
+      let recordingFinishing = false;
+      let recordingHeartbeatTimer = null;
+      let recordingStatusTimer = null;
+      let recordingPollTimer = null;
 
-      // Once a stream was actually playing, its end (track ended / peer
-      // connection closed after the publisher stops) returns the viewer
-      // to the landing page instead of retrying forever. Before the
-      // first track arrives, errors keep the usual retry behaviour.
-      let streamWasActive = false;
-      let goingHome = false;
+      // Check video frames separately from audio, since audio can keep
+      // arriving while the remote picture is frozen.
+      let statsTimer = null;
+      let lastVideoBytes = -1;
+      let lastVideoFrames = -1;
+      let staleChecks = 0;
+      let watchedPeerConnection = null;
+      let recordingFrameRate = 60;
+      let recordingWidth = 1920;
+      let recordingHeight = 1080;
+      let lastJitterDelay = -1;
+      let lastJitterEmitted = -1;
+      let highJitterChecks = 0;
+      let lowJitterChecks = 0;
 
-      const goHome = () => {
-        if (!goingHome) {
-          goingHome = true;
-          window.location.href = "/";
+      const setPlaybackRate = (rate) => {
+        try {
+          if (video.playbackRate !== rate) {
+            video.playbackRate = rate;
+          }
+          if ("preservesPitch" in video) {
+            video.preservesPitch = true;
+          }
+        } catch (err) {
+          console.warn("Unable to adjust playback speed:", err);
         }
       };
 
-      // Stalled-stream detector: when the publisher stops, the server
-      // closes the session abruptly and the browser may take an ICE
-      // consent timeout (~15s) to notice. Poll inbound video bytes
-      // instead: no growth for a few seconds means the stream ended.
-      let statsTimer = null;
-      let lastVideoBytes = -1;
-      let staleChecks = 0;
+      const t = (key) =>
+        window.QuestI18n !== undefined ? QuestI18n.t(key) : key;
+
+      const setStatus = (status) => {
+        currentStatus = status;
+        if (status === null) {
+          message.hidden = true;
+          topHomeButton.hidden = false;
+          soundToggle.hidden = false;
+          fullscreenToggle.hidden = !fullscreenAvailable;
+          return;
+        }
+        message.hidden = false;
+        statusText.textContent = t(`reader.${status}`);
+        topHomeButton.hidden = true;
+        soundToggle.hidden = true;
+        fullscreenToggle.hidden = true;
+      };
 
       const startStaleWatcher = () => {
         if (statsTimer !== null) {
@@ -87,41 +325,114 @@
           if (pc === null || pc === undefined) {
             return;
           }
+          if (watchedPeerConnection !== pc) {
+            watchedPeerConnection = pc;
+            lastVideoBytes = -1;
+            lastVideoFrames = -1;
+            staleChecks = 0;
+            lastJitterDelay = -1;
+            lastJitterEmitted = -1;
+            highJitterChecks = 0;
+            lowJitterChecks = 0;
+            setPlaybackRate(1);
+          }
           try {
             const stats = await pc.getStats();
-            let total = 0;
+            let totalBytes = 0;
+            let totalFrames = 0;
+            let hasFrameCounter = false;
+            let totalJitterDelay = 0;
+            let totalJitterEmitted = 0;
             stats.forEach((s) => {
               if (
                 s.type === "inbound-rtp" &&
-                (s.mediaType === "video" || s.kind === "video")
+                (s.mediaType === "video" ||
+                  s.kind === "video" ||
+                  s.mediaType === "audio" ||
+                  s.kind === "audio")
               ) {
-                total += s.bytesReceived || 0;
+                if (s.mediaType === "video" || s.kind === "video") {
+                  totalBytes += s.bytesReceived || 0;
+                  const frameCount =
+                    typeof s.framesDecoded === "number"
+                      ? s.framesDecoded
+                      : s.framesReceived;
+                  if (typeof frameCount === "number") {
+                    totalFrames += frameCount;
+                    hasFrameCounter = true;
+                  }
+                  if (typeof s.framesPerSecond === "number" && s.framesPerSecond > 0) {
+                    recordingFrameRate = s.framesPerSecond < 45 ? 30 : 60;
+                  }
+                  if (
+                    typeof s.frameWidth === "number" &&
+                    typeof s.frameHeight === "number" &&
+                    s.frameWidth >= 320 &&
+                    s.frameHeight >= 180
+                  ) {
+                    recordingWidth = Math.min(3840, s.frameWidth - (s.frameWidth % 2));
+                    recordingHeight = Math.min(2160, s.frameHeight - (s.frameHeight % 2));
+                  }
+                }
+                if (
+                  typeof s.jitterBufferDelay === "number" &&
+                  typeof s.jitterBufferEmittedCount === "number"
+                ) {
+                  totalJitterDelay += s.jitterBufferDelay;
+                  totalJitterEmitted += s.jitterBufferEmittedCount;
+                }
               }
             });
-            if (lastVideoBytes >= 0) {
-              if (total === lastVideoBytes) {
+            if (
+              lastJitterEmitted >= 0 &&
+              totalJitterEmitted > lastJitterEmitted &&
+              totalJitterDelay >= lastJitterDelay
+            ) {
+              const averageDelay =
+                (totalJitterDelay - lastJitterDelay) /
+                (totalJitterEmitted - lastJitterEmitted);
+              if (averageDelay > 0.25) {
+                highJitterChecks++;
+                lowJitterChecks = 0;
+                if (highJitterChecks >= 3) {
+                  setPlaybackRate(1.05);
+                }
+              } else if (averageDelay < 0.1) {
+                lowJitterChecks++;
+                highJitterChecks = 0;
+                if (lowJitterChecks >= 3) {
+                  setPlaybackRate(1);
+                }
+              } else {
+                highJitterChecks = 0;
+                lowJitterChecks = 0;
+              }
+            }
+            lastJitterDelay = totalJitterDelay;
+            lastJitterEmitted = totalJitterEmitted;
+            if (videoFrameReceived) {
+              const metric = hasFrameCounter ? totalFrames : totalBytes;
+              const previousMetric = hasFrameCounter
+                ? lastVideoFrames
+                : lastVideoBytes;
+              if (previousMetric >= 0 && metric === previousMetric) {
                 staleChecks++;
                 if (staleChecks >= 4) {
                   window.clearInterval(statsTimer);
                   statsTimer = null;
-                  goHome();
+                  setStatus("connectionLost");
+                  if (reader !== null && reader.restart !== undefined) {
+                    reader.restart();
+                  }
                 }
               } else {
                 staleChecks = 0;
               }
             }
-            lastVideoBytes = total;
+            lastVideoBytes = totalBytes;
+            lastVideoFrames = hasFrameCounter ? totalFrames : -1;
           } catch {}
         }, 1000);
-      };
-
-      const setMessage = (str) => {
-        if (str !== "") {
-          video.controls = false;
-        } else {
-          video.controls = defaultControls;
-        }
-        message.innerText = str;
       };
 
       const parseBoolString = (str, defaultVal) => {
@@ -138,7 +449,7 @@
 
       const loadAttributesFromQuery = () => {
         const params = new URLSearchParams(window.location.search);
-        video.controls = parseBoolString(params.get("controls"), true);
+        video.controls = parseBoolString(params.get("controls"), false);
         video.muted = parseBoolString(params.get("muted"), true);
         video.autoplay = parseBoolString(params.get("autoplay"), true);
         video.playsInline = parseBoolString(params.get("playsinline"), true);
@@ -146,15 +457,320 @@
           params.get("disablepictureinpicture"),
           false,
         );
-        defaultControls = video.controls;
+        updateSoundButton();
       };
 
+      video.addEventListener("loadeddata", () => {
+        videoFrameReceived = true;
+        setStatus(null);
+        updateSoundButton();
+      });
+
+      const updateSoundButton = () => {
+        soundToggle.textContent = t(
+          video.muted ? "reader.enableSound" : "reader.muteSound",
+        );
+      };
+
+      const updateRecordingButton = () => {
+        const key =
+          recordingFinishing
+            ? "reader.recordingProcessing"
+            : recordingToken === null
+              ? "reader.startRecording"
+              : "reader.stopRecording";
+        recordToggle.textContent = t(key);
+        recordToggle.setAttribute("aria-label", t(key));
+        recordToggle.disabled = recordingFinishing;
+      };
+
+      const showRecordingStatus = (key, persistent = false) => {
+        recordingStatus.textContent = t(`reader.${key}`);
+        recordingStatus.hidden = false;
+        if (recordingStatusTimer !== null) {
+          window.clearTimeout(recordingStatusTimer);
+          recordingStatusTimer = null;
+        }
+        if (!persistent) {
+          recordingStatusTimer = window.setTimeout(() => {
+            recordingStatus.hidden = true;
+            recordingStatusTimer = null;
+          }, 4000);
+        }
+      };
+
+      const recordingEndpoint = (action, token) => {
+        const suffix = token === undefined ? "" : `/${encodeURIComponent(token)}`;
+        return new URL(`recording/${action}${suffix}`, window.location.href);
+      };
+
+      const stopRecordingHeartbeat = () => {
+        if (recordingHeartbeatTimer !== null) {
+          window.clearInterval(recordingHeartbeatTimer);
+          recordingHeartbeatTimer = null;
+        }
+      };
+
+      const startRecordingHeartbeat = () => {
+        stopRecordingHeartbeat();
+        recordingHeartbeatTimer = window.setInterval(() => {
+          fetch(recordingEndpoint("heartbeat", recordingToken), {
+            method: "POST",
+          }).catch((err) => {
+            console.warn("Unable to keep recording session alive:", err);
+          });
+        }, 15000);
+      };
+
+      const finishRecordingPolling = () => {
+        if (recordingPollTimer !== null) {
+          window.clearTimeout(recordingPollTimer);
+          recordingPollTimer = null;
+        }
+      };
+
+      const pollRecordingStatus = async (token) => {
+        try {
+          const response = await fetch(recordingEndpoint("status", token), {
+            method: "POST",
+          });
+          if (!response.ok) {
+            const error = new Error(`Recording status failed (${response.status})`);
+            error.status = response.status;
+            throw error;
+          }
+          const result = await response.json();
+          if (result.state === "processing" || result.state === "recording") {
+            recordingPollTimer = window.setTimeout(
+              () => pollRecordingStatus(token),
+              1000,
+            );
+            return;
+          }
+          recordingToken = null;
+          recordingFinishing = false;
+          finishRecordingPolling();
+          updateRecordingButton();
+          if (result.state === "saved") {
+            showRecordingStatus("recordingSaved");
+          } else if (result.state === "empty") {
+            showRecordingStatus("recordingNoMedia");
+          } else {
+            console.warn("Recording finalization failed:", result.error);
+            showRecordingStatus("recordingFailed");
+          }
+        } catch (err) {
+          console.warn("Unable to read recording status:", err);
+          if (err.status === 403 || err.status === 404) {
+            recordingToken = null;
+            recordingFinishing = false;
+            stopRecordingHeartbeat();
+            finishRecordingPolling();
+            updateRecordingButton();
+            showRecordingStatus("recordingFailed");
+          } else {
+            recordingPollTimer = window.setTimeout(
+              () => pollRecordingStatus(token),
+              2000,
+            );
+          }
+        }
+      };
+
+      const setRecording = async () => {
+        recordToggle.disabled = true;
+        try {
+          if (recordingToken === null) {
+            const useCurrentStream = currentStatus === null && videoFrameReceived;
+            const profile = useCurrentStream
+              ? {
+                  frameRate: recordingFrameRate,
+                  width: recordingWidth,
+                  height: recordingHeight,
+                }
+              : { frameRate: 60, width: 1920, height: 1080 };
+            const response = await fetch(recordingEndpoint("start"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(profile),
+            });
+            if (!response.ok) {
+              const error = new Error(`Recording start failed (${response.status})`);
+              error.status = response.status;
+              throw error;
+            }
+            const result = await response.json();
+            if (typeof result.token !== "string") {
+              throw new Error("Recording start returned no owner token.");
+            }
+            recordingToken = result.token;
+            recordingFinishing = false;
+            updateRecordingButton();
+            startRecordingHeartbeat();
+            showRecordingStatus("recordingStarted");
+          } else {
+            const response = await fetch(
+              recordingEndpoint("stop", recordingToken),
+              { method: "POST" },
+            );
+            if (!response.ok) {
+              const error = new Error(`Recording stop failed (${response.status})`);
+              error.status = response.status;
+              throw error;
+            }
+            await response.json();
+            recordingFinishing = true;
+            stopRecordingHeartbeat();
+            updateRecordingButton();
+            showRecordingStatus("recordingProcessing", true);
+            finishRecordingPolling();
+            pollRecordingStatus(recordingToken);
+          }
+        } catch (err) {
+          console.warn("Unable to change recording state:", err);
+          if (err.status === 409) {
+            showRecordingStatus("recordingInUse");
+          } else {
+            showRecordingStatus("recordingFailed");
+            if (err.status === 403 || err.status === 404) {
+              recordingToken = null;
+              recordingFinishing = false;
+              stopRecordingHeartbeat();
+              finishRecordingPolling();
+              updateRecordingButton();
+            }
+          }
+        } finally {
+          recordToggle.disabled = recordingFinishing;
+        }
+      };
+
+      recordToggle.addEventListener("click", setRecording);
+
+      window.addEventListener("pagehide", () => {
+        stopRecordingHeartbeat();
+        if (recordingToken === null || recordingFinishing) {
+          return;
+        }
+        const stopUrl = recordingEndpoint("stop", recordingToken);
+        const beaconSent =
+          typeof navigator.sendBeacon === "function" &&
+          navigator.sendBeacon(
+            stopUrl,
+            new Blob([], { type: "text/plain" }),
+          );
+        if (!beaconSent) {
+          fetch(stopUrl, { method: "POST", keepalive: true }).catch((err) => {
+            console.warn("Unable to stop recording after leaving the page:", err);
+          });
+        }
+      });
+
+      const isFullscreen = () =>
+        document.fullscreenElement === document.documentElement ||
+        document.webkitFullscreenElement === document.documentElement;
+
+      const showFullscreenControls = () => {
+        if (!isFullscreen()) {
+          return;
+        }
+        document.body.classList.remove("fullscreen-controls-hidden");
+        if (fullscreenControlsTimer !== null) {
+          window.clearTimeout(fullscreenControlsTimer);
+        }
+        fullscreenControlsTimer = window.setTimeout(() => {
+          document.body.classList.add("fullscreen-controls-hidden");
+          fullscreenControlsTimer = null;
+        }, 2000);
+      };
+
+      const handleFullscreenActivity = () => {
+        showFullscreenControls();
+      };
+      [playerContainer, header].forEach((element) => {
+        element.addEventListener("pointermove", handleFullscreenActivity);
+        element.addEventListener("pointerdown", handleFullscreenActivity);
+        element.addEventListener("click", handleFullscreenActivity);
+      });
+
+      const updateFullscreenButton = () => {
+        fullscreenToggle.textContent = t(
+          isFullscreen() ? "reader.exitFullscreen" : "reader.fullscreen",
+        );
+      };
+
+      const handleFullscreenChange = () => {
+        updateFullscreenButton();
+        if (isFullscreen()) {
+          showFullscreenControls();
+        } else {
+          if (fullscreenControlsTimer !== null) {
+            window.clearTimeout(fullscreenControlsTimer);
+            fullscreenControlsTimer = null;
+          }
+          document.body.classList.remove("fullscreen-controls-hidden");
+        }
+      };
+
+      soundToggle.addEventListener("click", () => {
+        video.muted = !video.muted;
+        updateSoundButton();
+        video.play().catch((err) => {
+          console.warn("Unable to start video playback:", err);
+        });
+      });
+
+      fullscreenToggle.addEventListener("click", async () => {
+        try {
+          if (isFullscreen()) {
+            if (document.exitFullscreen !== undefined) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen !== undefined) {
+              document.webkitExitFullscreen();
+            }
+          } else if (document.documentElement.requestFullscreen !== undefined) {
+            await document.documentElement.requestFullscreen();
+          } else if (
+            document.documentElement.webkitRequestFullscreen !== undefined
+          ) {
+            document.documentElement.webkitRequestFullscreen();
+          }
+        } catch (err) {
+          console.warn("Unable to toggle fullscreen:", err);
+        }
+      });
+      document.addEventListener("fullscreenchange", handleFullscreenChange);
+      document.addEventListener(
+        "webkitfullscreenchange",
+        handleFullscreenChange,
+      );
+
       window.addEventListener("load", () => {
+        fullscreenAvailable =
+          document.fullscreenEnabled === true ||
+          document.webkitFullscreenEnabled === true ||
+          document.documentElement.requestFullscreen !== undefined ||
+          document.documentElement.webkitRequestFullscreen !== undefined;
+        updateFullscreenButton();
         if (window.QuestI18n !== undefined) {
           // Language switcher is hidden on the viewing page; the chosen
           // language (title etc.) is still applied.
-          QuestI18n.init({ hideSwitcher: true });
+          QuestI18n.init({ hideSwitcher: true }).then(
+            () => {
+              if (currentStatus !== null) {
+                setStatus(currentStatus);
+              } else {
+                updateSoundButton();
+                updateFullscreenButton();
+              }
+              updateRecordingButton();
+            },
+            () => {},
+          );
         }
+        setStatus("waitingImage");
+        updateSoundButton();
+        updateRecordingButton();
 
         document.addEventListener("keydown", (evt) => {
           if (evt.key === "Escape") {
@@ -167,25 +783,64 @@
         reader = new MediaMTXWebRTCReader({
           url: new URL("whep", window.location.href) + window.location.search,
           onError: (err) => {
-            if (streamWasActive) {
-              goHome();
-              return;
+            const errorText = String(err).toLowerCase();
+            if (
+              videoFrameReceived &&
+              errorText.includes("stream not found")
+            ) {
+              setStatus("stopped");
+            } else if (
+              currentStatus === "stopped" &&
+              errorText.includes("connection restarted")
+            ) {
+              setStatus("stopped");
+            } else if (videoFrameReceived) {
+              setStatus("connectionLost");
+            } else {
+              setStatus("waitingImage");
             }
-            setMessage(err);
           },
           onTrack: (evt) => {
-            streamWasActive = true;
-            startStaleWatcher();
             const track = evt.track;
-            track.addEventListener("ended", goHome);
-            // The server closes this peer connection abruptly when the
-            // publisher stops, so "ended"/connection-closed can take an
-            // ICE timeout (~15s) to surface. A muted track (no RTP
-            // arriving) is detected much sooner: go home if the track
-            // stays muted for a few seconds.
+            if (track.kind === "video") {
+              startStaleWatcher();
+            }
+            if (track.kind === "video") {
+              track.addEventListener("ended", () => {
+                setStatus(
+                  videoFrameReceived ? "stopped" : "waitingImage",
+                );
+                if (reader !== null && reader.restart !== undefined) {
+                  reader.restart();
+                }
+              });
+            }
             let muteTimer = null;
             track.addEventListener("mute", () => {
-              muteTimer = window.setTimeout(goHome, 2500);
+              muteTimer = window.setTimeout(() => {
+                if (track.kind !== "video") {
+                  return;
+                }
+                const pc =
+                  reader !== null && reader.getPeerConnection !== undefined
+                    ? reader.getPeerConnection()
+                    : null;
+                if (
+                  pc !== null &&
+                  (pc.connectionState === "failed" ||
+                    pc.connectionState === "disconnected") &&
+                  videoFrameReceived
+                ) {
+                  setStatus("connectionLost");
+                } else if (videoFrameReceived && currentStatus === null) {
+                  setStatus("stopped");
+                } else if (!videoFrameReceived) {
+                  setStatus("waitingImage");
+                }
+                if (reader !== null && reader.restart !== undefined) {
+                  reader.restart();
+                }
+              }, 2500);
             });
             track.addEventListener("unmute", () => {
               if (muteTimer !== null) {
@@ -193,8 +848,14 @@
                 muteTimer = null;
               }
             });
-            setMessage("");
             video.srcObject = evt.streams[0];
+            video.play().catch((err) => {
+              console.warn("Unable to start video playback:", err);
+              video.muted = true;
+              video.play().catch((mutedErr) => {
+                console.warn("Unable to start muted video playback:", mutedErr);
+              });
+            });
           },
           onDataChannel: (evt) => {
             evt.channel.binaryType = "arraybuffer";
@@ -206,6 +867,9 @@
       });
 
       window.addEventListener("beforeunload", () => {
+        if (statsTimer !== null) {
+          window.clearInterval(statsTimer);
+        }
         if (reader !== null) {
           reader.close();
         }

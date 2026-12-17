@@ -36,14 +36,41 @@
       "connecting": "connecting",
       "noMedia": "Can't access cameras, microphones or screen. Make sure the page is opened over HTTPS (WebRTC encryption enabled).",
       "none": "none",
-      "screen": "screen",
+      "screen": "📺 Screen sharing",
+      "screenUnsupported": "This browser does not support screen sharing.",
+      "screenGroup": "📺 Screen sharing",
+      "cameraGroup": "📷 Cameras",
+      "camera": "Camera",
+      "microphone": "Microphone",
       "hidePreview": "Hide preview",
       "showPreview": "Show preview",
-      "stopStreaming": "Stop streaming"
+      "stopStreaming": "Stop streaming",
+      "muteMic": "Mute microphone",
+      "unmuteMic": "Unmute microphone",
+      "home": "Home",
+      "hintQuest": "Select \"Screen sharing\" — Quest will show system dialog to choose display/app.",
+      "hintAndroid": "Select \"Screen sharing\" — Android will show system dialog to choose screen/window.",
+      "hintDesktop": "Select \"Screen sharing\" to share your screen, or choose a camera."
     },
     "reader": {
       "title": "questStreamReciever — watch",
-      "waiting": "waiting for stream…"
+      "waiting": "waiting for stream…",
+      "waitingImage": "Waiting for image...",
+      "stopped": "Stream stopped.",
+      "connectionLost": "Connection lost, waiting for image...",
+      "home": "Home",
+      "enableSound": "Enable sound",
+      "muteSound": "Mute sound",
+      "fullscreen": "Fullscreen",
+      "exitFullscreen": "Exit fullscreen",
+      "startRecording": "Start recording",
+      "stopRecording": "Stop recording",
+      "recordingStarted": "Recording started.",
+      "recordingProcessing": "Saving and encoding recording...",
+      "recordingSaved": "Recording saved in the recordings folder.",
+      "recordingNoMedia": "No stream data was recorded.",
+      "recordingInUse": "Another viewer is already recording this stream.",
+      "recordingFailed": "Could not start, encode, or save recording."
     }
   }
 }

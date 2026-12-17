@@ -347,15 +347,32 @@ class MediaMTXWebRTCPublisher {
     this.#pc.onicecandidate = (evt) => this.#onLocalCandidate(evt);
     this.#pc.onconnectionstatechange = () => this.#onConnectionState();
 
+    const parameterUpdates = [];
     this.#conf.stream.getTracks().forEach((track) => {
-      this.#pc.addTrack(track, this.#conf.stream);
+      const sender = this.#pc.addTrack(track, this.#conf.stream);
+      if (track.kind === "video") {
+        const parameters = sender.getParameters();
+        if ("degradationPreference" in parameters) {
+          parameters.degradationPreference = "maintain-framerate";
+          parameterUpdates.push(
+            sender.setParameters(parameters).catch((err) => {
+              console.warn(
+                "Unable to set video network adaptation preference:",
+                err,
+              );
+            }),
+          );
+        }
+      }
     });
 
-    return this.#pc.createOffer().then((offer) => {
-      this.#offerData = MediaMTXWebRTCPublisher.#parseOffer(offer.sdp);
+    return Promise.all(parameterUpdates)
+      .then(() => this.#pc.createOffer())
+      .then((offer) => {
+        this.#offerData = MediaMTXWebRTCPublisher.#parseOffer(offer.sdp);
 
-      return this.#pc.setLocalDescription(offer).then(() => offer.sdp);
-    });
+        return this.#pc.setLocalDescription(offer).then(() => offer.sdp);
+      });
   }
 
   #sendOffer(offer) {
